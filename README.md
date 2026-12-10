@@ -1,59 +1,97 @@
 # Blog por consola
 
-Sistema de blog que funciona en la consola de Python. Guarda los posts en memoria (sin archivos ni base de datos) y permite consultarlos desde un menú.
+Sistema de blog que funciona en la consola de Python. Permite ver, buscar, filtrar, crear y validar posts, y guarda la información en un archivo `posts.json` para no perderla al cerrar el programa.
 
-Es la versión organizada en módulos y paquetes del blog que fui armando en los módulos anteriores.
+Es la continuación del blog que fui armando en los módulos anteriores, ahora con Programación Orientada a Objetos.
 
-## Qué hace
+## Cómo ejecutarlo
 
-Al ejecutarlo aparece este menú:
+Hace falta tener Python instalado. Desde la carpeta del proyecto (donde está `main.py`):
+
+```
+python main.py
+```
+
+## Menú
 
 ```
 --- MENU DEL BLOG ---
 1. Ver todos los posts
 2. Buscar por titulo
 3. Filtrar por tag
-4. Validar posts
-5. Salir
+4. Crear nuevo post
+5. Validar posts
+6. Guardar posts en JSON
+7. Salir
 ```
 
-- **1. Ver todos los posts:** muestra título, autor y estado de cada post.
-- **2. Buscar por titulo:** pide una palabra y muestra los posts cuyo título la contiene (no distingue mayúsculas).
-- **3. Filtrar por tag:** pide un tag y muestra los posts que lo tienen (no distingue mayúsculas).
-- **4. Validar posts:** revisa la estructura de cada post e indica cuáles son válidos y cuáles tienen errores.
-- **5. Salir:** muestra un saludo y termina el programa.
+- La búsqueda y el filtrado no distinguen mayúsculas de minúsculas.
+- Al crear un post se guarda automáticamente en `posts.json`.
+- Los posts 4 y 5 tienen errores a propósito (uno tiene el contenido vacío y el otro un estado inválido) para poder probar la validación.
 
-Los posts 4 y 5 tienen errores a propósito (le falta el contenido a uno y el otro tiene un estado inválido) para poder probar la validación.
+## Clases principales
 
-## Cómo ejecutarlo
+Están en `blog/modelos.py`.
 
-Hace falta tener Python instalado. Desde la carpeta raíz del proyecto (donde está `main.py`):
+| Clase | Responsabilidad |
+|---|---|
+| `Autor` | Guarda los datos de quien escribe: nombre, bio, especialidad y redes sociales. |
+| `Post` | Representa una publicación: id, título, contenido, autor, tags y estado. Su autor es un objeto `Autor`. |
+| `Blog` | Tiene la lista de objetos `Post` y los métodos para listar, buscar, filtrar, crear y validar. |
 
-```
-python main.py
-```
+`Autor` y `Post` tienen un método `a_diccionario()` y otro `desde_diccionario()` para convertir de objeto a diccionario y al revés.
 
-El archivo que se ejecuta es `main.py`. Los demás archivos se importan desde ahí.
+## Cómo se carga y guarda la información
 
-## Cómo está organizado
+JSON no puede guardar objetos de Python directamente, por eso hay que convertirlos.
+
+**Al iniciar el programa:**
+
+1. `cargar_posts()` (en `blog/datos.py`) lee `posts.json`.
+2. Cada diccionario se convierte en un objeto `Post` con su `Autor`.
+3. Con esa lista, `main.py` crea el objeto `Blog`.
+
+**Al guardar:**
+
+1. El `Blog` convierte sus posts en una lista de diccionarios.
+2. `guardar_posts()` escribe esa lista en `posts.json` con el módulo `json`.
+
+## Manejo de errores
+
+- Si `posts.json` no existe o está vacío, el blog empieza sin posts y el archivo se crea al guardar.
+- Si el contenido no es válido o a un post le faltan datos, se muestra un aviso y se hace una copia en `posts_respaldo.json` para no perder el original.
+- Si se escribe una opción incorrecta o se deja un campo vacío, el programa avisa y vuelve a preguntar.
+
+## Estructura del proyecto
 
 ```
 blog_consola/
 ├── main.py
 ├── README.md
+├── posts.json
 └── blog/
     ├── __init__.py
     ├── datos.py
     ├── menu.py
+    ├── modelos.py
     ├── operaciones.py
     └── validaciones.py
 ```
 
 | Archivo | Para qué sirve |
 |---|---|
-| `main.py` | Archivo principal. Importa las partes y coordina el menú según la opción elegida. |
-| `blog/__init__.py` | Archivo (vacío) que hace que la carpeta `blog` sea un paquete de Python. |
-| `blog/datos.py` | Datos base: `perfil_autor`, `estados_post`, `etiquetas_blog` y `posts`. |
-| `blog/menu.py` | Muestra el menú y maneja los `input()` del usuario. |
-| `blog/operaciones.py` | Funciones para listar, buscar por título, filtrar por tag y mostrar la validación. |
-| `blog/validaciones.py` | Reglas para validar un post (`validar_post`). |
+| `main.py` | Punto de entrada: carga los datos, crea el `Blog` y muestra el menú. |
+| `posts.json` | Los posts guardados. |
+| `blog/__init__.py` | Hace que la carpeta `blog` sea un paquete de Python. |
+| `blog/modelos.py` | Las clases `Autor`, `Post` y `Blog`. |
+| `blog/datos.py` | Carga y guarda `posts.json`. |
+| `blog/menu.py` | Muestra el menú y pide los datos al usuario. |
+| `blog/operaciones.py` | Conecta cada opción del menú con los métodos de `Blog`. |
+| `blog/validaciones.py` | Reglas para validar un post. |
+
+## Qué cambió respecto a la entrega anterior
+
+- Los posts y el autor dejaron de ser diccionarios y ahora son objetos.
+- La lógica de listar, buscar y filtrar pasó a ser parte de la clase `Blog`.
+- Los datos ya no están escritos en el código: se leen y se guardan en `posts.json`.
+- Se agregaron las opciones para crear un post y guardar.

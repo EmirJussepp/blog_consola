@@ -1,74 +1,60 @@
-# Operaciones del blog: listar, buscar, filtrar y mostrar la validación
+# Une cada opción del menú con los métodos de la clase Blog
 
-from blog.validaciones import validar_post
-
-
-def obtener_nombre_autor(post):
-    """Devuelve el nombre del autor de un post, o un texto de aviso si no se puede leer."""
-    autor = post.get("autor")
-    if isinstance(autor, dict):
-        return autor.get("nombre", "sin nombre")
-    return "sin autor"
+from blog.datos import guardar_posts
+from blog.menu import pedir_texto, pedir_tags, pedir_estado
+from blog.modelos import Autor
 
 
-def listar_posts(lista):
-    """Recibe una lista de posts y muestra el título, el autor y el estado de cada uno."""
-    if len(lista) == 0:
-        print("No hay posts para mostrar.")
-        return
-    for post in lista:
-        if isinstance(post, dict):
-            titulo = post.get("titulo", "(sin título)")
-            estado = post.get("estado", "sin estado")
-            print(f"- {titulo} | Autor: {obtener_nombre_autor(post)} | Estado: {estado}")
-        else:
-            print("- (elemento inválido, no es un post)")
+def ver_posts(blog):
+    """Opción 1: muestra todos los posts."""
+    print("\nPosts disponibles:")
+    blog.listar_posts()
 
 
-def buscar_por_titulo(lista, termino):
-    """Devuelve los posts cuyo título contiene el término (sin importar mayúsculas)."""
-    termino = termino.lower()
-    resultados = []
-    for post in lista:
-        if isinstance(post, dict):
-            titulo = post.get("titulo")
-            # Solo comparo si el título es un texto
-            if isinstance(titulo, str) and termino in titulo.lower():
-                resultados.append(post)
-    return resultados
-
-
-def filtrar_por_tag(lista, tag):
-    """Devuelve los posts que tienen ese tag (sin importar mayúsculas)."""
-    tag = tag.lower()
-    resultados = []
-    for post in lista:
-        if isinstance(post, dict):
-            tags_del_post = post.get("tags")
-            # Solo recorro los tags si realmente es una lista
-            if isinstance(tags_del_post, list):
-                for t in tags_del_post:
-                    if isinstance(t, str) and t.lower() == tag:
-                        resultados.append(post)
-                        break
-    return resultados
-
-
-def mostrar_resultados(encabezado, resultados, mensaje_vacio):
-    """Muestra un encabezado y los posts encontrados, o un mensaje si no hay ninguno."""
-    if len(resultados) == 0:
-        print(mensaje_vacio)
+def buscar_posts(blog):
+    """Opción 2: busca posts por título."""
+    termino = pedir_texto("Buscar por titulo: ")
+    resultados = blog.buscar_por_titulo(termino)
+    if resultados:
+        print("\nResultados de la búsqueda:")
+        blog.listar_posts(resultados)
     else:
-        print(encabezado)
-        listar_posts(resultados)
+        print("No se encontraron posts con ese título.")
 
 
-def mostrar_validacion(lista):
-    """Valida cada post de la lista y muestra cuáles están bien y cuáles tienen errores."""
+def filtrar_posts(blog):
+    """Opción 3: filtra posts por tag."""
+    tag = pedir_texto("Filtrar por tag: ")
+    resultados = blog.filtrar_por_tag(tag)
+    if resultados:
+        print(f"\nPosts con el tag {tag}:")
+        blog.listar_posts(resultados)
+    else:
+        print("No hay posts con ese tag.")
+
+
+def crear_nuevo_post(blog):
+    """Opción 4: pide los datos, crea el post y lo guarda."""
+    print("\n--- Nuevo post ---")
+    titulo = pedir_texto("Título: ")
+    contenido = pedir_texto("Contenido: ")
+    nombre = pedir_texto("Nombre del autor: ")
+    bio = pedir_texto("Bio del autor: ")
+    tags = pedir_tags()
+    estado = pedir_estado()
+
+    autor = Autor(nombre, bio)
+    try:
+        post = blog.crear_post(titulo, contenido, autor, tags, estado)
+    except ValueError as error:
+        print(f"No se pudo crear el post: {error}")
+        return
+
+    print(f'Post "{post.titulo}" creado con el id {post.id}.')
+    guardar_posts(blog)
+
+
+def validar(blog):
+    """Opción 5: valida todos los posts."""
     print("\nResultado de la validación:")
-    for numero, post in enumerate(lista, start=1):
-        es_valido, mensaje = validar_post(post)
-        if es_valido:
-            print(f"Post {numero}: válido")
-        else:
-            print(f"Post {numero}: error - {mensaje}")
+    blog.validar_posts()

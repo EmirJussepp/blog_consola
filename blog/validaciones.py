@@ -1,39 +1,33 @@
 # Reglas de validación de los posts
 
-from blog.datos import estados_post
+# Tupla con los estados posibles de un post (valores fijos)
+ESTADOS_POST = ("borrador", "publicado", "archivado")
+
+
+def es_texto_valido(valor):
+    """Devuelve True si el valor es un texto y no está vacío."""
+    return isinstance(valor, str) and valor.strip() != ""
 
 
 def validar_post(post):
-    """Revisa que un post tenga la estructura esperada.
+    """Revisa que los datos de un objeto Post sean correctos.
     Devuelve una tupla: (True, "") si está bien, o (False, "mensaje del error") si no."""
-    if not isinstance(post, dict):
-        return False, "el post no es un diccionario"
+    if not isinstance(post.id, int):
+        return False, "el id no es un número"
 
-    # Que existan todas las claves obligatorias
-    claves_obligatorias = ["id", "titulo", "contenido", "autor", "tags", "estado"]
-    for clave in claves_obligatorias:
-        if clave not in post:
-            return False, f'falta la clave "{clave}"'
+    if not es_texto_valido(post.titulo):
+        return False, "el título está vacío o no es texto"
 
-    # Que título y contenido sean texto y no estén vacíos
-    for clave in ["titulo", "contenido"]:
-        valor = post.get(clave)
-        if not isinstance(valor, str) or valor.strip() == "":
-            return False, f'"{clave}" está vacío o no es texto'
+    if not es_texto_valido(post.contenido):
+        return False, "el contenido está vacío o no es texto"
 
-    # Que el autor sea un diccionario y tenga el nombre
-    autor = post.get("autor")
-    if not isinstance(autor, dict):
-        return False, '"autor" no es un diccionario'
-    if "nombre" not in autor:
-        return False, 'al autor le falta la clave "nombre"'
+    if not es_texto_valido(post.autor.nombre):
+        return False, "el autor no tiene nombre"
 
-    # Que tags sea una lista
-    if not isinstance(post.get("tags"), list):
-        return False, '"tags" no es una lista'
+    if not isinstance(post.tags, list):
+        return False, "los tags no son una lista"
 
-    # Que el estado sea uno de los permitidos
-    if post.get("estado") not in estados_post:
-        return False, f'el estado "{post.get("estado")}" no está en estados_post'
+    if post.estado not in ESTADOS_POST:
+        return False, f'el estado "{post.estado}" no es válido'
 
     return True, ""
